@@ -1,1 +1,26 @@
 # video-source-code
+
+這份儲存庫存放 YouTube 頻道 [Block Develop](https://www.youtube.com/@blockdevelop6106) 影片中使用的原始碼、範例檔案與 AI 技能（Skills）設定。影片裡示範的提示詞、設定檔和專案，都會整理在這個儲存庫，方便觀眾對照練習。
+
+## 內容
+
+| 資料夾 | 說明 |
+| --- | --- |
+| `course/E03-ai-skills/` | AI Skills 課程範例：`meeting-notes` 技能示範如何把會議逐字稿整理成固定格式的會議紀錄，內含 `SKILL.md`、範例輸入與輸出截圖。 |
+
+## 使用方式
+
+1. 將儲存庫 clone 到本機：
+
+   ```bash
+   git clone https://github.com/blockdevelopAN/video-source-code.git
+   ```
+
+2. 依照各資料夾內的說明檔使用對應的提示詞與技能。
+
+3. 若技能放在 `.agents/skills/` 目錄下，支援該結構的 AI 工具會自動載入。
+
+## 相關連結
+
+- YouTube 頻道：<https://www.youtube.com/@blockdevelop6106>
+- 問題或建議：歡迎在 YouTube 影片下方留言，或於 GitHub 開 Issue。
