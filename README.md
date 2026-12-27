@@ -15,6 +15,7 @@
 | 集數 | 內容 | 影片 |
 | --- | --- | --- |
 | [E01](ai-agent-workflows/E01-what-is-an-agent/) | AI agent 跟 ChatGPT 到底差在哪？ | [YouTube](https://www.youtube.com/watch?v=apPKiELHb2g) |
+| [E02](ai-agent-workflows/E02-basic-ai-workflows/) | 三種最基本的 AI 工作流程 | [YouTube](https://www.youtube.com/watch?v=EFCbfVttEb8) |
 
 <!-- 教材目錄：結束 -->
 
