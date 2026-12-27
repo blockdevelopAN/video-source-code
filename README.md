@@ -8,6 +8,16 @@
 | --- | --- |
 | `course/E03-ai-skills/` | AI Skills 課程範例：`meeting-notes` 技能示範如何把會議逐字稿整理成固定格式的會議紀錄，內含 `SKILL.md`、範例輸入與輸出截圖。 |
 
+<!-- 教材目錄：開始（自動更新） -->
+
+### ai-agent-workflows
+
+| 集數 | 內容 | 影片 |
+| --- | --- | --- |
+| [E01](ai-agent-workflows/E01-what-is-an-agent/) | AI agent 跟 ChatGPT 到底差在哪？ | [YouTube](https://www.youtube.com/watch?v=apPKiELHb2g) |
+
+<!-- 教材目錄：結束 -->
+
 ## 使用方式
 
 1. 將儲存庫 clone 到本機：
