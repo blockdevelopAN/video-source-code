@@ -1,0 +1,19 @@
+{
+  "name": "video-to-slides",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "v1": "node code/v1-chain.js https://www.youtube.com/watch?v=sal78ACtGTc",
+    "v1:silent": "node code/v1-chain.js https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "v2": "node code/v2-gate.js https://www.youtube.com/watch?v=sal78ACtGTc",
+    "v2:silent": "node code/v2-gate.js https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "v3": "node code/v3-routing.js https://www.youtube.com/watch?v=sal78ACtGTc",
+    "v3:song": "node code/v3-routing.js https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "v4": "node code/v4-parallel.js https://www.youtube.com/watch?v=sal78ACtGTc",
+    "v4:silent": "node code/v4-parallel.js https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "v4:song": "node code/v4-parallel.js https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+  }
+}

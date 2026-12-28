@@ -16,6 +16,7 @@
 | --- | --- | --- |
 | [E01](ai-agent-workflows/E01-what-is-an-agent/) | AI agent 跟 ChatGPT 到底差在哪？ | [YouTube](https://www.youtube.com/watch?v=apPKiELHb2g) |
 | [E02](ai-agent-workflows/E02-basic-ai-workflows/) | 三種最基本的 AI 工作流程 | [YouTube](https://www.youtube.com/watch?v=EFCbfVttEb8) |
+| [E04](ai-agent-workflows/E04-code-ai-workflows/) | 貼上 YouTube 網址，做成顧問風格的中文簡報 | 還沒公開 |
 
 ### context-engineering
 
