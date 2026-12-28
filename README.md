@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | [E02](context-engineering/E02-context-engineering-methods/) | Context Engineering 的四大核心方法 | 還沒公開 |
 | [E03](context-engineering/E03-context-management/) | AGENTS.md 與進度筆記 | 還沒公開 |
+| [E04](context-engineering/E04-agents-md-guide/) | 精通 AGENTS.md | 還沒公開 |
 
 <!-- 教材目錄：結束 -->
 
