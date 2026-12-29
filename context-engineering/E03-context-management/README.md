@@ -2,10 +2,10 @@
 
 讓 Agent 每次打開你的工作資料夾，都知道規矩，也接得上進度。
 
-| 要做什麼 | prompt | 實際跑的結果 |
-| --- | --- | --- |
-| 請 Agent 讀完資料夾，建立 AGENTS.md 和進度筆記 | [01 建立兩個檔案](prompts/01-create-two-files.md) | [結果](results/01-create-two-files.md) |
-| 請 Agent 拿資料夾裡的檔案，逐條查證進度筆記 | [02 查證進度筆記](prompts/02-check-notes.md) | [結果](results/02-check-notes.md) |
+| 要做什麼 | prompt |
+| --- | --- |
+| 請 Agent 讀完資料夾，建立 AGENTS.md 和進度筆記 | [01 建立兩個檔案](prompts/01-create-two-files.md) |
+| 請 Agent 拿資料夾裡的檔案，逐條查證進度筆記 | [02 查證進度筆記](prompts/02-check-notes.md) |
 
 照這個順序做：
 
