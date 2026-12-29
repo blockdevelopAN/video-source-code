@@ -2,9 +2,7 @@
 
 給它一支有英文字幕的 YouTube 影片網址，大約 3 分鐘後，你會拿到 5 到 7 頁的中文簡報圖，和一份可以修改的文字版。
 
-![做出來的其中一頁](results/v4-sample/images/01.jpg)
-
-完整的七頁在[範例](results/v4-sample/01.md)。照下面的第 1 到第 4 步做，就能在自己的電腦上跑出第一份。不用會寫程式。不想自己一步一步裝，也可以[請 coding agent 幫你裝](#請-coding-agent-幫你裝)。
+照下面的第 1 到第 4 步做，就能在自己的電腦上跑出第一份。不用會寫程式。不想自己一步一步裝，也可以[請 coding agent 幫你裝](#請-coding-agent-幫你裝)。
 
 ## 請 coding agent 幫你裝
 
@@ -247,12 +245,12 @@ codex
 
 影片是一版多加一個功能。平常用 v4 就好。
 
-| 版本 | 多了什麼 | 執行 | 實際跑的結果 |
-| --- | --- | --- | --- |
-| v1 | [逐字稿 → 大綱 → 每一頁](code/v1-chain.js)，沒有檢查 | `npm run v1`、`npm run v1:silent` | [結果](results/v1-chain.md) |
-| v2 | [加上關卡](code/v2-gate.js) | `npm run v2`、`npm run v2:silent` | [結果](results/v2-gate.md) |
-| v3 | [先分類，再選大綱的寫法](code/v3-routing.js) | `npm run v3`、`npm run v3:song` | [結果](results/v3-routing.md) |
-| v4 | [同時寫每一頁、畫每一頁，50 種版面](code/v4-parallel.js) | `npm run v4`、`npm run v4:silent`、`npm run v4:song` | [結果](results/v4-parallel.md) |
+| 版本 | 多了什麼 | 執行 |
+| --- | --- | --- |
+| v1 | [逐字稿 → 大綱 → 每一頁](code/v1-chain.js)，沒有檢查 | `npm run v1`、`npm run v1:silent` |
+| v2 | [加上關卡](code/v2-gate.js) | `npm run v2`、`npm run v2:silent` |
+| v3 | [先分類，再選大綱的寫法](code/v3-routing.js) | `npm run v3`、`npm run v3:song` |
+| v4 | [同時寫每一頁、畫每一頁，50 種版面](code/v4-parallel.js) | `npm run v4`、`npm run v4:silent`、`npm run v4:song` |
 
 v1 到 v3 不畫圖。
 
