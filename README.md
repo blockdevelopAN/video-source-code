@@ -22,7 +22,7 @@
 
 | 集數 | 內容 | 影片 |
 | --- | --- | --- |
-| [E02](context-engineering/E02-context-engineering-methods/) | Context Engineering 的四大核心方法 | 還沒公開 |
+| [E02](context-engineering/E02-context-engineering-methods/) | Context Engineering 的四大核心方法 | [YouTube](https://www.youtube.com/watch?v=wFf7Fy_Hl4o) |
 | [E03](context-engineering/E03-context-management/) | AGENTS.md 與進度筆記 | 還沒公開 |
 | [E04](context-engineering/E04-agents-md-guide/) | 精通 AGENTS.md | 還沒公開 |
 
