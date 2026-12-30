@@ -10,6 +10,12 @@
 
 <!-- 教材目錄：開始（自動更新） -->
 
+### active-recall-prompt
+
+| 集數 | 內容 | 影片 |
+| --- | --- | --- |
+| [E01](active-recall-prompt/E01-ai-retrieval-coach/) | 主動提取：讓 AI 出題考你 | 還沒公開 |
+
 ### ai-agent-workflows
 
 | 集數 | 內容 | 影片 |
