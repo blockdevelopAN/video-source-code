@@ -2,7 +2,7 @@
 // 執行：npm run v4、npm run v4:silent 或 npm run v4:song（在 materials/ 執行，需要 Node.js 22 以上）
 // 指令後面可以加：-engine claude（寫文字和畫圖都改用 Claude）、-image-engine codex（只換畫圖）、-pages 5（指定頁數，3 到 8）
 import { LAYOUTS } from "./layouts.js";
-import { CHART_SCHEMA, TEXT_RULE, callLLM, chooseEngines, confirmNumbers, getVideo, newOutput, numbersIn, savePage, takeOption } from "./shared.js";
+import { CHART_SCHEMA, TEXT_RULE, callLLM, chooseEngines, confirmNumbers, getVideo, newOutput, numbersIn, savePage, takeOption, toWords } from "./shared.js";
 
 const VOTES = 3;
 const MIN_WORDS = 200;
@@ -29,7 +29,7 @@ const ROUTER_SCHEMA = {
   additionalProperties: false,
 };
 
-const OUTLINE_RULE = `你是簡報編輯。根據英文影片的逐字稿，列出繁體中文簡報的大綱，頁數照最後一行。
+const OUTLINE_RULE = `你是簡報編輯。根據影片的逐字稿，列出繁體中文簡報的大綱，頁數照最後一行。
 title 是標題，point 用兩三句話寫這頁要講什麼，列出要用到的產品、數字和例子，每一頁都要有足夠的內容可以寫。
 chart 是這頁的版面，從下面的清單挑最符合內容的一種，名稱照抄。每一頁用不同的版面。挑看得出關係、順序或數字的版面，「重點表」只在其他都不適合時用。
 逐字稿實際講到的項目要夠放滿那個版面，沒有數字就不要挑要有數字的版面。
@@ -65,7 +65,7 @@ chart 是這頁的圖表：
 - type 照指定的版面。
 - name 是圖表名稱，15 個字以內，數字版面要寫單位。
 - items 照指定版面的項數和填法。label 是名稱，10 個字以內；note 是補充說明，15 到 30 個字，寫出這一項的具體內容。逐字稿沒有講的項目不要湊。
-quote 從逐字稿照抄一段連續的英文原文，8 到 25 個英文單字，要能支持這頁的重點。
+quote 從逐字稿照抄一段連續的原文，8 到 25 個單字；中文、日文是 15 到 40 個字。不要翻譯，也不要把簡體改成繁體，要能支持這頁的重點。
 數字照逐字稿的寫法，不要換算，例如 500,000 不要寫成 50 萬。`;
 
 const PAGE_SCHEMA = {
@@ -86,7 +86,7 @@ class RetryError extends Error {}
 // 關卡 1：逐字稿太短，代表沒什麼人在講話，一次都不用呼叫 AI
 function checkTranscript({ transcript }) {
   const count = toWords(transcript).length;
-  if (count < MIN_WORDS) throw new Error(`逐字稿只有 ${count} 個字，不夠做成簡報。請換一支有人講話的英文影片。`);
+  if (count < MIN_WORDS) throw new Error(`逐字稿只有 ${count} 個字，不夠做成簡報。請換一支有人講話的影片。`);
 }
 
 // 關卡 2：每一頁都要寫完整，附的原文和圖表的數字也要在逐字稿裡找得到
@@ -101,8 +101,8 @@ function checkPages(pages, transcript) {
     if (numeric && chart.items.some(({ value }) => numbersIn(value).length === 0)) {
       throw new RetryError(`「${title}」的${chart.type}有一項沒有數字。請再執行一次。`);
     }
-    // 單位就是 value 拿掉數字後剩下的字。單位不同的數字不能比大小
-    if (numeric && !mixed && new Set(chart.items.map(({ value }) => value.replace(/[\d.,\s]/g, ""))).size > 1) {
+    // 單位就是 value 拿掉數字和「大約」「不到」這類字後，剩下的字。單位不同的數字不能比大小
+    if (numeric && !mixed && new Set(chart.items.map(({ value }) => value.replace(/[\d.,\s]|大約|將近|接近|不到|超過|至少|最多|約|近/g, ""))).size > 1) {
       throw new RetryError(`「${title}」的${chart.type}單位不一樣，不能放在一起比。請再執行一次。`);
     }
   }
@@ -117,8 +117,6 @@ function isInTranscript(quote, words) {
     return target.filter((word) => part.has(word)).length / target.length >= MATCH_RATE;
   });
 }
-
-const toWords = (text) => text.toLowerCase().match(/[a-z0-9.']+/g) ?? [];
 
 // 投票：同一題同時問 3 次，由程式數票；沒有過半就當成沒把握
 async function classifyByVote(input) {

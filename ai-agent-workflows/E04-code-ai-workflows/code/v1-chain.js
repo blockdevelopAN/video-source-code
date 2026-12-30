@@ -2,7 +2,7 @@
 // 執行：npm run v1 或 npm run v1:silent（在 materials/ 執行，需要 Node.js 22 以上）
 import { CHART_SCHEMA, PAGE_RULE, callLLM, getVideo, newOutput, savePage } from "./shared.js";
 
-const OUTLINE_PROMPT = `你是簡報編輯。根據英文影片的逐字稿，列出 5 到 7 頁繁體中文簡報的大綱，每頁一行：標題，和這頁要講什麼。`;
+const OUTLINE_PROMPT = `你是簡報編輯。根據影片的逐字稿，列出 5 到 7 頁繁體中文簡報的大綱，每頁一行：標題，和這頁要講什麼。`;
 
 const PAGES_PROMPT = `你是簡報編輯。根據大綱寫出每一頁的繁體中文內容。
 ${PAGE_RULE}`;

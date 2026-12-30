@@ -58,36 +58,88 @@ function run(command, args, input = "") {
     child.stderr.on("data", (data) => (errors += data));
     child.on("error", () => reject(new Error(`找不到 ${command}，請先照 README 安裝。`)));
     child.on("close", (code) => {
-      if (code === 0) resolve(output);
-      else reject(new Error(`${command} 執行失敗：${(errors.trim() || output.trim()).slice(-300)}`));
+      if (code === 0) return resolve(output);
+      const reason = errors.trim() || output.trim();
+      // 短時間抓太多次，YouTube 會要求登入來證明不是機器人
+      if (reason.includes("not a bot")) return reject(new Error("YouTube 暫時擋住你的網路，多半是短時間內抓太多次。過幾個小時再試，或換一個網路，例如家裡的 Wi-Fi；手機熱點和 VPN 比較容易被擋。不想等，就照 README 複製逐字稿，直接交給程式。"));
+      reject(new Error(`${command} 執行失敗：${reason.slice(-300)}`));
     });
     child.stdin.on("error", () => {}); // 指令提早結束時，錯誤由上面的 close 處理
     child.stdin.end(input);
   });
 }
 
-// 用 yt-dlp 抓標題和英文字幕，不下載影片。沒有字幕時，transcript 是空字串
+// 用 yt-dlp 抓標題和影片原文的字幕，不下載影片。沒有字幕時，transcript 是空字串
 export async function getVideo(input) {
+  if (/\.(txt|md|srt|vtt)$/i.test(input ?? "")) return readTranscript(input);
   const url = input?.replaceAll("\\", ""); // 有些終端機貼上網址時，會自動加反斜線
   if (!/^https:\/\/(www\.youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}/.test(url ?? "")) {
-    throw new Error("請給一個 YouTube 影片網址，例如 https://www.youtube.com/watch?v=sal78ACtGTc");
+    throw new Error("請給一個 YouTube 影片網址，例如 https://www.youtube.com/watch?v=sal78ACtGTc，或一個逐字稿檔案，例如 transcript.txt");
   }
-  const folder = await tempFolder();
-  const info = await run("yt-dlp", [
-    "--quiet", "--no-warnings", "--no-playlist", "--skip-download", "--no-simulate", "--ignore-errors",
-    "--write-subs", "--write-auto-subs", "--sub-langs", "en,en-orig", "--sub-format", "vtt",
-    "--print", "%(id)s\t%(title)s\t%(subtitles.en.0.ext)s", "--output", path.join(folder, "video.%(ext)s"), "--", url,
-  ]);
-  const [id, title, uploaded] = info.trim().split("\t");
-  // 沒有人工上傳的字幕時，優先用 en-orig：影片有多種語言的配音時，en 可能是從別的語言翻譯來的
-  let subtitle = "";
-  for (const name of uploaded === "NA" ? ["en-orig", "en"] : ["en"]) {
-    subtitle ||= await fs.readFile(path.join(folder, `video.${name}.vtt`), "utf-8").catch(() => "");
-  }
-  await fs.rm(folder, { recursive: true, force: true });
+  const options = ["--quiet", "--no-warnings", "--no-playlist", "--skip-download"];
+  const json = await run("yt-dlp", [...options, "--dump-single-json", "--", url]);
+  const info = JSON.parse(json);
+  const { id, title } = info;
+  const subtitle = originalSubtitle(info);
+  if (!subtitle) return { id, title, transcript: "" };
 
-  return { id, title, transcript: cleanSubtitle(subtitle) };
+  // 影片的資料剛剛拿過了，存成檔案交給 yt-dlp，就不用再跟 YouTube 要一次
+  const folder = await tempFolder();
+  const infoFile = path.join(folder, "info.json");
+  await fs.writeFile(infoFile, json);
+  await run("yt-dlp", [
+    ...options, "--no-simulate", "--load-info-json", infoFile,
+    subtitle.uploaded ? "--write-subs" : "--write-auto-subs", "--sub-langs", subtitle.name, "--sub-format", "vtt",
+    "--output", path.join(folder, "video.%(ext)s"),
+  ]);
+  const transcript = cleanSubtitle(await fs.readFile(path.join(folder, `video.${subtitle.name}.vtt`), "utf-8"));
+  await fs.rm(folder, { recursive: true, force: true });
+  return { id, title, transcript };
 }
+
+// 自己準備的逐字稿：不用連到 YouTube。檔名就當影片標題
+async function readTranscript(file) {
+  const text = await fs.readFile(file, "utf-8").catch(() => {
+    throw new Error(`找不到 ${file}。請確認檔名，而且檔案就放在這個資料夾裡。`);
+  });
+  if (text.startsWith("{\\rtf")) throw new Error(`${file} 不是純文字檔。用「文字編輯」存檔前，先選「格式」裡的「製作純文字格式」。`);
+  const title = path.parse(file).name;
+  return { id: title, title, transcript: cleanTranscript(text) };
+}
+
+// 從 YouTube 複製的轉錄稿會夾著時間，例如 0:05、「5 秒」；srt 和 vtt 還有編號。只留下說的話，
+// 時間沒拿掉的話，檢查數字的關卡會以為那些數字影片講過
+function cleanTranscript(text) {
+  const clock = /^\d{1,2}(:\d{2}){1,2}([.,]\d+)?/;
+  const spokenTime = /^(\d+\s*(小時|分鐘|分|秒鐘|秒|hours?|minutes?|seconds?)[,，、\s]*)+$/i;
+  const rows = text.replace(/^\uFEFF/, "").split(/\r?\n/).map((row) => row.replace(/<[^>]+>/g, "").trim());
+  const lines = rows.filter((row, i) => {
+    if (!row || row === "WEBVTT" || row.includes("-->")) return false;
+    if (/^\d+$/.test(row) && rows[i + 1]?.includes("-->")) return false; // srt 的編號
+    return !(spokenTime.test(row) && clock.test(rows[i - 1] ?? ""));
+  });
+  return lines.map((line) => line.replace(clock, "").replace(/\[[^\]]*\]/g, "").trim()).filter(Boolean).join(" ");
+}
+
+// 挑影片原本那個語言的字幕：先用作者上傳的，沒有才用自動字幕。
+// 自動字幕有上百種語言，名稱最後是 -orig 的才是原文，其他都是機器翻譯
+function originalSubtitle({ language, subtitles, automatic_captions: automatic }) {
+  const uploaded = Object.keys(subtitles ?? {}).filter((name) => name !== "live_chat");
+  const originals = Object.keys(automatic ?? {}).filter((name) => name.endsWith("-orig"));
+  const auto = originals.find((name) => name === `${language}-orig`) ?? originals[0];
+  const spoken = language ?? auto?.replace("-orig", "");
+  if (!spoken) return uploaded.length === 1 ? { name: uploaded[0], uploaded: true } : null; // 猜不出原文是哪一種，就不要亂選
+
+  const family = (name) => name.split("-")[0]; // zh-TW 和 zh-Hant 都算 zh
+  const match = uploaded.find((name) => name === spoken) ?? uploaded.find((name) => family(name) === family(spoken));
+  if (match) return { name: match, uploaded: true };
+  return auto ? { name: auto, uploaded: false } : null;
+}
+
+// 拆成一個一個的字。英文用空格分開，一個單字算一個；中文、日文、泰文沒有空格，一個字算一個
+export const toWords = (text) => text.toLowerCase().match(
+  /[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\p{sc=Thai}]|[[\p{L}\p{M}\p{N}.']--[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\p{sc=Thai}]]+/gv,
+) ?? [];
 
 // 只留下說的話：拿掉時間、標籤、[Music] 這類標記，和自動字幕重複的行
 function cleanSubtitle(vtt) {

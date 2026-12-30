@@ -1,6 +1,6 @@
 // v3：Routing。先請 AI 判斷影片類型，再由程式選那一類的大綱寫法。
 // 執行：npm run v3 或 npm run v3:song（在 materials/ 執行，需要 Node.js 22 以上）
-import { CHART_SCHEMA, PAGE_RULE, callLLM, confirmNumbers, getVideo, newOutput, numbersIn, savePage } from "./shared.js";
+import { CHART_SCHEMA, PAGE_RULE, callLLM, confirmNumbers, getVideo, newOutput, numbersIn, savePage, toWords } from "./shared.js";
 
 const MIN_WORDS = 200;
 const MIN_PAGES = 5;
@@ -19,7 +19,7 @@ const ROUTER_SCHEMA = {
   additionalProperties: false,
 };
 
-const OUTLINE_RULE = `你是簡報編輯。根據英文影片的逐字稿，列出 5 到 7 頁繁體中文簡報的大綱，每頁一行：標題，和這頁要講什麼。`;
+const OUTLINE_RULE = `你是簡報編輯。根據影片的逐字稿，列出 5 到 7 頁繁體中文簡報的大綱，每頁一行：標題，和這頁要講什麼。`;
 
 // 分類的結果對到哪一種大綱寫法。「不適合」故意不放進來
 const OUTLINE_PROMPTS = {
@@ -30,7 +30,7 @@ const OUTLINE_PROMPTS = {
 
 const PAGES_PROMPT = `你是簡報編輯。根據大綱和逐字稿寫出每一頁的繁體中文內容，只寫逐字稿講過的事。
 ${PAGE_RULE}
-quote 從逐字稿照抄一段連續的英文原文，8 到 25 個英文單字，要能支持這頁的重點。`;
+quote 從逐字稿照抄一段連續的原文，8 到 25 個單字；中文、日文是 15 到 40 個字。不要翻譯，也不要把簡體改成繁體，要能支持這頁的重點。`;
 
 const PAGES_SCHEMA = {
   type: "object",
@@ -57,7 +57,7 @@ const PAGES_SCHEMA = {
 // 關卡 1：逐字稿太短，代表沒什麼人在講話，一次都不用呼叫 AI
 function checkTranscript({ transcript }) {
   const count = toWords(transcript).length;
-  if (count < MIN_WORDS) throw new Error(`逐字稿只有 ${count} 個字，不夠做成簡報。請換一支有人講話的英文影片。`);
+  if (count < MIN_WORDS) throw new Error(`逐字稿只有 ${count} 個字，不夠做成簡報。請換一支有人講話的影片。`);
 }
 
 // 關卡 2：每一頁都要寫完整，附的原文和圖表的數字也要在逐字稿裡找得到
@@ -82,8 +82,6 @@ function isInTranscript(quote, words) {
     return target.filter((word) => part.has(word)).length / target.length >= MATCH_RATE;
   });
 }
-
-const toWords = (text) => text.toLowerCase().match(/[a-z0-9.']+/g) ?? [];
 
 async function classify(input) {
   return JSON.parse(await callLLM(ROUTER_PROMPT, input, ROUTER_SCHEMA)).type;

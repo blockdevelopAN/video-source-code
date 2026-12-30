@@ -1,6 +1,6 @@
 # 貼上 YouTube 網址，做成顧問風格的中文簡報：教材
 
-給它一支有英文字幕的 YouTube 影片網址，大約 3 分鐘後，你會拿到 5 到 7 頁的中文簡報圖，和一份可以修改的文字版。
+給它一支有字幕的 YouTube 影片網址，任何語言都可以，大約 3 分鐘後，你會拿到 5 到 7 頁的中文簡報圖，和一份可以修改的文字版。
 
 照下面的第 1 到第 4 步做，就能在自己的電腦上跑出第一份。不用會寫程式。不想自己一步一步裝，也可以[請 coding agent 幫你裝](#請-coding-agent-幫你裝)。
 
@@ -10,7 +10,7 @@
 
 ```text
 我下載了 video-to-slides.zip（沒有特別說的話，在我的「下載項目」資料夾）。
-它可以把有英文字幕的 YouTube 影片做成中文簡報。
+它可以把有字幕的 YouTube 影片做成中文簡報。
 
 請先解壓縮，讀裡面的 README，然後：
 1. 用白話告訴我它會做什麼、需要哪些工具和帳號、會用掉什麼額度。
@@ -25,7 +25,7 @@
 
 ## 要準備什麼
 
-- 一台 Mac。Windows 沒有測試過，程式可能會找不到 `codex`
+- 一台 Apple 晶片（M1 以後）的 Mac。Windows 沒有測試過，程式可能會找不到 `codex`
 - 一個 ChatGPT 付費帳號。Codex 官方說明列的方案是 Plus、Pro、Business、Edu 和 Enterprise
 - 不用申請 API key，畫圖也是 Codex 內建的功能
 
@@ -46,7 +46,26 @@
    node --version
    ```
 
-2. 安裝抓字幕的 yt-dlp。要先照 [brew.sh](https://brew.sh) 首頁的指示裝好 Homebrew：
+2. 安裝抓字幕的 yt-dlp。它要用 Homebrew 來裝，先看電腦裡有沒有：
+
+   ```bash
+   brew --version
+   ```
+
+   出現版本號碼，就直接做這一步最後的 `brew install yt-dlp`。出現 `command not found` 的話，貼上 [brew.sh](https://brew.sh) 首頁的安裝指令，照畫面提示做到完成：
+
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+
+   裝完再執行這兩行，終端機才找得到 `brew`：
+
+   ```bash
+   echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+   再輸入一次 `brew --version`，看到版本號碼後，安裝 yt-dlp：
 
    ```bash
    brew install yt-dlp
@@ -113,17 +132,37 @@ npm run v4
 open output
 ```
 
-`images` 裡是簡報圖，`01.md`、`02.md`… 是每一頁的文字版和支持它的英文原文。
+`images` 裡是簡報圖，`01.md`、`02.md`… 是每一頁的文字版和支持它的字幕原文。
 
 ## 換成你自己的影片
 
-影片要有英文字幕（自動字幕也可以），網址要長這樣：`https://www.youtube.com/watch?v=…` 或 `https://youtu.be/…`。網址前後要加引號：
+影片要有字幕，自動字幕也可以。程式一律抓影片原本那個語言的字幕，不用機器翻譯的版本。網址要長這樣：`https://www.youtube.com/watch?v=…` 或 `https://youtu.be/…`。網址前後要加引號：
 
 ```bash
 node code/v4-parallel.js "https://www.youtube.com/watch?v=影片編號"
 ```
 
 每支影片的簡報放在 `output/` 底下，資料夾用影片標題命名。標題裡不能當檔名的字（例如 `/`、`:`、`|`）會換成空格。同一支影片重跑，或兩支影片標題一樣，會蓋掉上一次的結果，想留著就先搬走或改名。v1 到 v3 的資料夾名稱後面多了 `-v1`、`-v2`、`-v3`，不會蓋掉 v4 的簡報。
+
+## 抓不到字幕時：直接給逐字稿
+
+YouTube 有時會擋住你的網路。這時可以自己複製逐字稿，程式就不用連到 YouTube：
+
+1. 在瀏覽器打開影片，展開說明欄，按「顯示轉錄稿」。
+2. 選取全部的文字，按 `Command + C` 複製。時間不用刪，程式會自己拿掉。
+3. 回到終端機，把複製的文字存成檔案。`我的影片` 換成影片的名稱，它會變成簡報資料夾的名稱：
+
+   ```bash
+   pbpaste > "我的影片.txt"
+   ```
+
+4. 用這個檔案做簡報：
+
+   ```bash
+   node code/v4-parallel.js "我的影片.txt"
+   ```
+
+可以用 `.txt`、`.md`、`.srt` 和 `.vtt` 檔，後面一樣可以加 `-pages`。
 
 ## 程式停下來問你數字時
 
@@ -132,7 +171,7 @@ node code/v4-parallel.js "https://www.youtube.com/watch?v=影片編號"
 ```text
 [需要你確認] 簡報寫了 67，字幕裡找不到這個數字。
   那一頁：…這一頁的標題…
-  引用的原文：…AI 引用的英文原文…
+  引用的原文：…AI 引用的字幕原文…
   回影片確認後，按 y 保留，或輸入正確的數字（直接按 Enter 停下來）：
 ```
 
@@ -159,11 +198,13 @@ node code/v4-parallel.js "https://www.youtube.com/watch?v=影片編號"
 
 | 訊息裡有 | 代表什麼 | 怎麼辦 |
 | --- | --- | --- |
-| 逐字稿只有…個字 | 影片沒什麼人講話，或沒有英文字幕 | 換一支影片 |
+| 逐字稿只有…個字 | 影片沒什麼人講話，或沒有字幕 | 換一支影片 |
 | 不適合做成簡報 | 是歌曲、短劇這類影片，或 AI 沒有把握 | 換一支影片 |
 | 請再執行一次 | AI 這次沒有照規則寫 | 重跑通常就好了 |
+| 找不到 …txt | 檔名打錯，或檔案不在這個資料夾 | 確認檔名，前後加引號 |
 | 請給一個 YouTube 影片網址 | 網址格式不對 | 換成上面那兩種格式，前後加引號 |
 | 找不到 yt-dlp、codex 或 claude | 那個工具還沒裝好 | 回到第 2 步 |
+| YouTube 暫時擋住你的網路 | 短時間內抓太多次，跟哪一支影片無關 | 過幾個小時再試，或換一個網路，例如家裡的 Wi-Fi；手機熱點和 VPN 比較容易被擋。不想等，就[直接給逐字稿](#抓不到字幕時直接給逐字稿) |
 | yt-dlp 執行失敗 | 多半是 YouTube 改版了 | 執行 `brew upgrade yt-dlp` |
 | usage limit | 這一套 AI 的額度用完了 | 等訊息裡寫的時間，或換另一套 AI |
 | unexpected argument | Codex 版本太舊 | 執行 `npm install -g @openai/codex@latest` |
@@ -256,6 +297,6 @@ v1 到 v3 不畫圖。
 
 ## 用之前要知道
 
-- 程式只確認英文原文，和標題、圖表的數值在逐字稿裡。下面 3 個重點和補充說明裡的數字不會檢查。中文重點整理得對不對、圖能不能證明標題，要自己看過一次。
+- 程式只確認引用的原文，和標題、圖表的數值在逐字稿裡。下面 3 個重點和補充說明裡的數字不會檢查。中文重點整理得對不對、圖能不能證明標題，要自己看過一次。
 - 影片的內容屬於原作者。做成簡報自己看沒問題，要公開分享之前先確認授權，並註明出處。
 - 測試環境：macOS、Node.js 22.23、yt-dlp 2026.08.19、Codex CLI 0.179.0。
